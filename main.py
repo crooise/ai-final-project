@@ -141,7 +141,41 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+    
+    요약 = 요약_통계(남김)
+    최대값_그래프_저장(요약["최대"], 설정)
 
+def 최대값_그래프_저장(최대_사전, 설정, 파일명="공부시간_분류별_최댓값.png"):
+    """분류별 최댓값을 막대그래프 이미지 파일로 저장한다."""
+    if not 최대_사전:
+        print("그래프로 그릴 최댓값 데이터가 없습니다.")
+        return None
+
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("matplotlib가 설치되어 있지 않아 그래프 저장을 건너뜁니다. (pip install matplotlib)")
+        return None
+
+    plt.rcParams["font.family"] = "Malgun Gothic"
+    plt.rcParams["axes.unicode_minus"] = False
+
+    정렬_키 = sorted(최대_사전, key=lambda k: -최대_사전[k])
+    값_목록 = [최대_사전[k] for k in 정렬_키]
+    단위 = 설정.get("단위", "")
+
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.bar(정렬_키, 값_목록)
+    ax.set_title(f"{설정.get('이름', '기록')} - 분류별 최댓값 비교")
+    ax.set_xlabel("분류")
+    ax.set_ylabel(f"최댓값 ({단위})" if 단위 else "최댓값")
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+
+    plt.tight_layout()
+    plt.savefig(파일명, dpi=150)
+    plt.close(fig)
+    print(f"최댓값 그래프 저장 완료: {파일명}")
+    return 파일명
 
 if __name__ == "__main__":
     main()
